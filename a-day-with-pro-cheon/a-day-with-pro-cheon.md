@@ -314,7 +314,7 @@ Perfect for bedtime, family trips to Guam, and every little ocean lover!
 ---
 
 ## 8. 삽화 진행 기록
-- 완료: 1p (v2), 2p (v1), 3p (v1), 4p (v1), 5p (v1, 부모님은 미나네만 등장), 6p (v1), 7p (v2, Canva 12/4 생성 — 원본 media MAHcydDGK0g; v1 ImagineArt 반실사 후보는 사용 안 함) → `art/pages/`
+- 완료: 1p (v2), 2p (v1), 3p (v1), 4p (v1), 5p (v1, 부모님은 미나네만 등장), 6p (v1), 7p (v2, Canva 12/4 생성 — 원본 media MAHcydDGK0g; v1 ImagineArt 반실사 후보는 사용 안 함), 8p (v1, Canva 12/5 — 원본 media MAHc0GHDx88; 배 옆에 "Blue Cruise" 글자 있음) → `art/pages/`
 - 다음: 7p부터 (7·8p는 Canva 크레딧 소진으로 실패)
 - 매일 자동 진행: 괌 시간 오전 10:17 예약 작업 (Canva 1~2장씩)
 - Gemini 앱 수동 생성용 프롬프트: `gemini-app-prompts.md` (7~10p)
