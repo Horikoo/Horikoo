@@ -24,3 +24,8 @@ We don't touch. We don't chase. We watch and wave 👋
 絵本『A Day with Pro Cheon』もうすぐ発売！
 イルカにはさわらない、おいかけない。見て、手をふろう 👋
 #グアム #グアム旅行 #イルカ #子連れ旅行 #絵本 #家族旅行
+
+## 소리 버전 (12/11 추가)
+- `pro-cheon-short-v1-sound.mp4` — 위 영상 + 배경음악 (우쿨렐레, Suno로 생성, 시작·끝 페이드)
+- `music-a-day-with-pro-cheon.mp3` — 음악 원본 (Suno 곡 https://suno.com/song/77ccc425-6b69-4c9b-81c3-827a3e04483e)
+- ⚠️ Suno 무료 플랜으로 만든 곡 → 판매·광고(상업적 사용)에는 유료 플랜 곡으로 바꾸는 것이 안전
