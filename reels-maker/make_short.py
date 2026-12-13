@@ -51,6 +51,7 @@ def main() -> int:
     p.add_argument("--voice", default=None, help=f"Voice preset ({', '.join(VOICES)})")
     p.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
     p.add_argument("--no-upload", action="store_true", help="Only make the video")
+    p.add_argument("--no-en-subs", action="store_true", help="Do not show the English subtitle line")
     p.add_argument("--tts", default="edge", choices=["edge", "none"])
     p.add_argument("--out", type=Path, default=OUTPUT_DIR)
     args = p.parse_args()
@@ -66,6 +67,11 @@ def main() -> int:
         category = story_mod.SHORT_CATEGORIES[len(history) % len(story_mod.SHORT_CATEGORIES)]
         data = story_mod.generate_short(args.lang, [h["story_id"] for h in history], category, args.topic)
     data = story_mod.validate_story(data)
+    if args.no_en_subs or args.lang == "en":
+        data.pop("hook_en", None)
+        data.pop("ending_en", None)
+        for scene in data["scenes"]:
+            scene.pop("narration_en", None)
     data.setdefault("story_id", data["title"])
     data.setdefault("youtube_title", data["title"])
     if any(h["story_id"].lower() == data["story_id"].lower() for h in history) and not args.story:

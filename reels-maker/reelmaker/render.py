@@ -98,6 +98,38 @@ def _ts(sec: float) -> str:
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
 
+def _clean(text: str) -> str:
+    return text.replace("{", "(").replace("}", ")")
+
+
+def english_lines(story: dict, lines: list[Line]) -> list[str]:
+    """English subtitle for each spoken line, from the optional hook_en / narration_en / ending_en fields.
+
+    If a block has as many English sentences as spoken sentences they are paired one by one,
+    otherwise the whole English block is shown under every line of that block."""
+    from .voice import split_sentences
+
+    n = len(story["scenes"])
+    blocks = {-1: story.get("hook_en", ""), n: story.get("ending_en", "")}
+    for k, scene in enumerate(story["scenes"]):
+        blocks[k] = scene.get("narration_en", "")
+    counts: dict[int, int] = {}
+    for line in lines:
+        counts[line.scene] = counts.get(line.scene, 0) + 1
+    seen: dict[int, int] = {}
+    result = []
+    for line in lines:
+        en = (blocks.get(line.scene) or "").strip()
+        parts = split_sentences(en) if en else []
+        idx = seen.get(line.scene, 0)
+        seen[line.scene] = idx + 1
+        if parts and len(parts) == counts[line.scene]:
+            result.append(parts[idx])
+        else:
+            result.append(en)
+    return result
+
+
 def write_ass(story: dict, lines: list[Line], starts: list[float], total: float, out: Path, lang: str) -> Path:
     max_chars = 30 if lang == "en" else 15
     header = f"""[Script Info]
@@ -116,11 +148,15 @@ Style: Title,{FONT_FAMILY},60,&H00D9ECFF,&H00FFFFFF,&H00202020,&H64000000,-1,0,0
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+    en_lines = english_lines(story, lines)
     events = [f"Dialogue: 1,{_ts(0.3)},{_ts(total - 0.3)},Title,,0,0,0,,{{\\fad(800,800)}}{story['title']}"]
     for i, (line, start) in enumerate(zip(lines, starts)):
         end = starts[i + 1] - 0.05 if i + 1 < len(starts) else start + line.duration + 1.5
         style = "Hook" if line.scene == -1 else "Sub"
-        text = wrap(line.text.replace("{", "(").replace("}", ")"), 11 if style == "Hook" and lang != "en" else max_chars)
+        text = wrap(_clean(line.text), 11 if style == "Hook" and lang != "en" else max_chars)
+        if en_lines[i]:
+            # second-language line under the main subtitle: smaller, soft yellow
+            text += r"\N{\fs46\c&H00A8E8FF&\bord3}" + wrap(_clean(en_lines[i]), 34)
         events.append(f"Dialogue: 0,{_ts(start - 0.1)},{_ts(end)},{style},,0,0,0,,{{\\fad(250,200)}}{text}")
     out.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
     return out

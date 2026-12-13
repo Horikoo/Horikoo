@@ -152,12 +152,19 @@ THIS IS A 15-SECOND YOUTUBE SHORT. Extreme brevity:
 - title: max 14 characters, curiosity-driven (it is shown on screen the whole time).
 - youtube_title: max 60 characters, emotional, makes people tap. Do not add #shorts (added automatically).
 - story_id: a short English identifier of the real story, e.g. "Hachiko the Akita, Shibuya 1925".
-- Pick a DIFFERENT real story from every story_id listed as already used."""
+- Pick a DIFFERENT real story from every story_id listed as already used.
+- hook_en, narration_en (per scene), ending_en: natural English translations shown as a second subtitle
+  line. Translate sentence by sentence (same number of sentences, same order), short and simple."""
 
 SHORT_SCHEMA = json.loads(json.dumps(SCHEMA))
 SHORT_SCHEMA["properties"]["story_id"] = {"type": "string"}
 SHORT_SCHEMA["properties"]["youtube_title"] = {"type": "string"}
-SHORT_SCHEMA["required"] += ["story_id", "youtube_title"]
+SHORT_SCHEMA["required"] += ["story_id", "youtube_title", "hook_en", "ending_en"]
+SHORT_SCHEMA["properties"]["hook_en"] = {"type": "string"}
+SHORT_SCHEMA["properties"]["ending_en"] = {"type": "string"}
+_scene = SHORT_SCHEMA["properties"]["scenes"]["items"]
+_scene["properties"]["narration_en"] = {"type": "string"}
+_scene["required"].append("narration_en")
 
 # total narration length for 15 seconds (speech ~12s + short pauses + music tail)
 SHORT_CHARS = {"ko": 75, "ja": 85, "en": 38}

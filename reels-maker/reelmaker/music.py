@@ -41,6 +41,13 @@ def _pad(freqs: list[float], dur: float) -> np.ndarray:
     return sig * attack * release / (len(freqs) * 2)
 
 
+def _add(mix: np.ndarray, start: int, sound: np.ndarray) -> None:
+    """Mix a sound into the track at a sample offset (anything past the end is dropped)."""
+    end = min(len(mix), start + len(sound))
+    if end > start:
+        mix[start:end] += sound[: end - start]
+
+
 def compose(duration: float, out_wav: Path, mood: str = "sad", seed: int = 7) -> Path:
     rng = np.random.default_rng(seed)
     prog = PROGRESSIONS.get(mood, PROGRESSIONS["sad"])
@@ -52,8 +59,7 @@ def compose(duration: float, out_wav: Path, mood: str = "sad", seed: int = 7) ->
         chord = prog[i % len(prog)]
         start = int(pos * SR)
         pad = _pad([_hz(n - 12) for n in chord], bar + 1.0) * 0.18
-        end = min(total, start + len(pad))
-        mix[start:end] += pad[: end - start]
+        _add(mix, start, pad)
         # gentle broken-chord arpeggio, sometimes skipping notes so it breathes
         steps = [0, 1, 2, 1, 2, 3, 1, 2]
         for s, idx in enumerate(steps):
@@ -62,15 +68,13 @@ def compose(duration: float, out_wav: Path, mood: str = "sad", seed: int = 7) ->
             note = (chord + [chord[0] + 12])[idx] + 12
             n_start = int((pos + s * bar / len(steps)) * SR)
             p = _piano(_hz(note), 3.0, 0.22 if s == 0 else 0.13 + rng.random() * 0.05)
-            n_end = min(total, n_start + len(p))
-            mix[n_start:n_end] += p[: n_end - n_start]
+            _add(mix, n_start, p)
         # occasional high melody note
         if rng.random() < 0.6:
             note = rng.choice(chord) + 24
             m_start = int((pos + bar * 0.5) * SR)
             p = _piano(_hz(note), 3.5, 0.10)
-            m_end = min(total, m_start + len(p))
-            mix[m_start:m_end] += p[: m_end - m_start]
+            _add(mix, m_start, p)
         pos += bar
         i += 1
 
