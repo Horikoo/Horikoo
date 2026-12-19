@@ -1,6 +1,6 @@
 name: Daily YouTube Shorts
 
-# Makes a 15-second touching true-story Short and uploads it to YouTube, twice a day.
+# Makes a 15-second Short that gives strength to people having a hard time (a real, sourced quote) and uploads it to YouTube, twice a day.
 #   11:47 KST (02:47 UTC)  - lunch time
 #   18:47 KST (09:47 UTC)  - evening
 # GitHub may start scheduled runs a few minutes late; that is normal.
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       topic:
-        description: "Optional story type (empty = rotates automatically)"
+        description: "Optional: who the quote is for (empty = rotates automatically)"
         required: false
         default: ""
       upload:
@@ -73,8 +73,9 @@ jobs:
           LANG_CODE: ${{ vars.SHORTS_LANG || 'ko' }}
           VOICE: ${{ vars.SHORTS_VOICE || '' }}
           PRIVACY: ${{ vars.YT_PRIVACY || 'public' }}
+          MODE: ${{ vars.SHORTS_MODE || 'quote' }}
         run: |
-          args=(--lang "$LANG_CODE" --privacy "$PRIVACY" --topic "$TOPIC")
+          args=(--mode "$MODE" --lang "$LANG_CODE" --privacy "$PRIVACY" --topic "$TOPIC")
           [ -n "$VOICE" ] && args+=(--voice "$VOICE")
           [ "$UPLOAD" = "no" ] && args+=(--no-upload)
           python make_short.py "${args[@]}"

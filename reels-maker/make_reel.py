@@ -49,6 +49,7 @@ def main() -> int:
                    help=f"Voice preset ({', '.join(VOICES)}) or any Edge voice name. Default: <lang>-female")
     p.add_argument("--rate", default="-8%", help="Speaking speed, e.g. -15%% (slower) or +5%% (faster)")
     p.add_argument("--images", type=Path, help="Folder of your own photos to use as backgrounds")
+    p.add_argument("--clips", type=Path, help="Folder of your own video clips (montage), file-name order")
     p.add_argument("--music", type=Path, help="Your own background music file (mp3/wav)")
     p.add_argument("--music-mood", default="sad", choices=["sad", "warm"], help="Mood of generated music")
     p.add_argument("--music-volume", type=float, default=0.22, help="Background music volume (0-1)")
@@ -79,7 +80,7 @@ def main() -> int:
     print(f"  Video length: {int(total // 60)}m {int(total % 60)}s")
 
     print("3/5  Backgrounds")
-    bgs = visuals.make_backgrounds(data, work / "bg", args.images)
+    bgs = visuals.make_backgrounds(data, work / "bg", args.images, clips_dir=args.clips)
 
     print("4/5  Music")
     narration = render.mix_narration(lines, starts, total, work / "narration.wav")

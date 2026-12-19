@@ -163,7 +163,34 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ---------------------------------------------------------------- video
+def render_clip(clip: Path, duration: float, index: int, out: Path) -> Path:
+    """A video clip for one scene: fill 9:16, cinematic grade (darker, softer colours, vignette), fades.
+    Short clips loop; long clips start a little in, where stock footage is usually steadier."""
+    frames = max(1, round(duration * FPS))
+    try:
+        length = float(subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(clip)],
+            capture_output=True, text=True, check=True).stdout.strip())
+    except (ValueError, subprocess.CalledProcessError):
+        length = 0.0
+    start = min(1.0, max(0.0, length - duration)) if length > duration else 0.0
+    vf = (
+        f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,crop={WIDTH}:{HEIGHT},"
+        f"fps={FPS},eq=brightness=-0.07:saturation=0.8:contrast=1.04,vignette=PI/4.5,"
+        f"fade=t=in:st=0:d=0.4,fade=t=out:st={max(0, duration - 0.4):.3f}:d=0.4,format=yuv420p"
+    )
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-ss", f"{start:.2f}", "-i", str(clip),
+         "-an", "-frames:v", str(frames), "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+         "-r", str(FPS), str(out)],
+        check=True,
+    )
+    return out
+
+
 def render_scene(bg: Path, duration: float, index: int, out: Path) -> Path:
+    if Path(bg).suffix.lower() in {".mp4", ".mov", ".m4v", ".webm", ".mkv"}:
+        return render_clip(bg, duration, index, out)
     frames = max(1, round(duration * FPS))
     zoom = f"1+0.12*on/{frames}" if index % 2 == 0 else f"1.12-0.12*on/{frames}"
     # gentle drift left/right so consecutive scenes feel different
@@ -248,6 +275,11 @@ def split_video(video: Path, scene_starts: list[float], total: float, max_second
 
 def make_cover(bg: Path, title: str, out: Path) -> Path:
     """Reels cover image (1080x1920) with the title in the middle."""
+    if Path(bg).suffix.lower() in {".mp4", ".mov", ".m4v", ".webm", ".mkv"}:
+        frame = out.with_name("cover_frame.jpg")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", str(bg), "-frames:v", "1",
+                        str(frame)], check=True)
+        bg = frame
     img = Image.open(bg).convert("RGB")
     img = img.resize((WIDTH, HEIGHT), Image.LANCZOS)
     font = ImageFont.truetype(str(ensure_fonts() / TITLE_FONT_FILE), 96)

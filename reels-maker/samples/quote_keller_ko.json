@@ -1,0 +1,42 @@
+{
+  "story_id": "Quote: Helen Keller - Although the world is full of suffering",
+  "title": "오늘의 명언",
+  "youtube_title": "지금 너무 힘든 당신에게, 헬렌 켈러가 남긴 말",
+  "hook": "보지도 듣지도 못했던 헬렌 켈러가 말했다.",
+  "hook_en": "Helen Keller, who could neither see nor hear, said:",
+  "scenes": [
+    {
+      "narration": "세상은 고통으로 가득하지만,",
+      "narration_en": "Although the world is full of suffering,",
+      "image_keywords": "rain on window night",
+      "tone": "rain"
+    },
+    {
+      "narration": "그것을 이겨내는 일로도 가득하다.",
+      "narration_en": "it is full also of the overcoming of it.",
+      "image_keywords": "sunrise after storm",
+      "tone": "dawn"
+    },
+    {
+      "narration": "오늘을 버텨낸 당신은,",
+      "narration_en": "You, who made it through today,",
+      "image_keywords": "person walking road morning",
+      "tone": "hope"
+    }
+  ],
+  "ending": "이미 그 이겨냄의 일부입니다.",
+  "ending_en": "are already part of that overcoming.",
+  "caption": "오늘 하루도 버텨낸 당신에게.\n보지도 듣지도 못했던 헬렌 켈러가 남긴 명언입니다.",
+  "hashtags": [
+    "오늘의명언",
+    "헬렌켈러",
+    "힘내세요",
+    "위로",
+    "명언",
+    "motivation",
+    "helenkeller"
+  ],
+  "sources": [
+    "Helen Keller, \"Optimism\" (1903): \"Although the world is full of suffering, it is full also of the overcoming of it.\""
+  ]
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Make ONE 15-second touching true-story YouTube Short and (optionally) upload it.
+Make ONE 15-second YouTube Short (encouraging quote by default, or a touching true story) and (optionally) upload it.
 
   # make + upload (needs ANTHROPIC_API_KEY and the YT_* secrets)
   python make_short.py
@@ -31,9 +31,16 @@ HISTORY = ROOT / "shorts_history.json"
 MAX_SECONDS = 17.0   # aim for ~15s; if the voice runs long we speed it up a little
 RATES = ["+0%", "+10%", "+20%", "+28%"]
 AI_NOTE = {
-    "ko": "※ 실제 있었던 이야기를 바탕으로 AI 내레이션으로 제작했습니다.",
-    "ja": "※ 実話をもとに、AIナレーションで制作しています。",
-    "en": "※ Based on a true story, narrated with an AI voice.",
+    "story": {
+        "ko": "※ 실제 있었던 이야기를 바탕으로 AI 내레이션으로 제작했습니다.",
+        "ja": "※ 実話をもとに、AIナレーションで制作しています。",
+        "en": "※ Based on a true story, narrated with an AI voice.",
+    },
+    "quote": {
+        "ko": "※ AI 내레이션으로 제작했습니다. 명언의 원문과 출처는 위에 적어 두었습니다.",
+        "ja": "※ AIナレーションで制作しています。名言の原文と出典は上に記載しています。",
+        "en": "※ Narrated with an AI voice. The original quote and its source are listed above.",
+    },
 }
 
 
@@ -47,10 +54,15 @@ def main() -> int:
     p = argparse.ArgumentParser(description="Make a 15-second true-story YouTube Short.")
     p.add_argument("--story", type=Path, help="Use an existing short story JSON instead of asking Claude")
     p.add_argument("--topic", default="", help="Optional: force a story type (otherwise rotates automatically)")
+    p.add_argument("--mode", default="quote", choices=["quote", "story"],
+                   help="quote = encouraging quote for people having a hard time (default), story = touching true story")
     p.add_argument("--lang", default="ko", choices=["ko", "ja", "en"])
     p.add_argument("--voice", default=None, help=f"Voice preset ({', '.join(VOICES)})")
     p.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
     p.add_argument("--no-upload", action="store_true", help="Only make the video")
+    p.add_argument("--clips", type=Path, help="Folder of your own video clips for the montage (file-name order)")
+    p.add_argument("--photos", action="store_true",
+                   help="Use still pictures instead of a video-clip montage")
     p.add_argument("--no-en-subs", action="store_true", help="Do not show the English subtitle line")
     p.add_argument("--tts", default="edge", choices=["edge", "none"])
     p.add_argument("--out", type=Path, default=OUTPUT_DIR)
@@ -64,8 +76,15 @@ def main() -> int:
     if args.story:
         data = story_mod.load_story(args.story)
     else:
-        category = story_mod.SHORT_CATEGORIES[len(history) % len(story_mod.SHORT_CATEGORIES)]
-        data = story_mod.generate_short(args.lang, [h["story_id"] for h in history], category, args.topic)
+        used = [h["story_id"] for h in history]
+        if args.mode == "quote":
+            cats = story_mod.QUOTE_CATEGORIES
+            category = cats[len(history) % len(cats)]
+            data = story_mod.generate_quote_short(args.lang, used, category, args.topic)
+        else:
+            cats = story_mod.SHORT_CATEGORIES
+            category = cats[len(history) % len(cats)]
+            data = story_mod.generate_short(args.lang, used, category, args.topic)
     data = story_mod.validate_story(data)
     if args.no_en_subs or args.lang == "en":
         data.pop("hook_en", None)
@@ -92,7 +111,7 @@ def main() -> int:
             break
 
     print("3/6  Backgrounds")
-    bgs = visuals.make_backgrounds(data, work / "bg")
+    bgs = visuals.make_backgrounds(data, work / "bg", clips_dir=args.clips, videos=not args.photos)
 
     print("4/6  Music")
     narration = render.mix_narration(lines, starts, total, work / "narration.wav")
@@ -109,7 +128,8 @@ def main() -> int:
     description = f"{data['caption']}\n\n"
     if data.get("sources"):
         description += "📚 출처 / Sources:\n" + "\n".join(f"- {s}" for s in data["sources"]) + "\n\n"
-    description += f"{AI_NOTE.get(args.lang, AI_NOTE['en'])}\n\n{hashtag_line}\n"
+    note = AI_NOTE[args.mode]
+    description += f"{note.get(args.lang, note['en'])}\n\n{hashtag_line}\n"
     title = f"{data['youtube_title']} #shorts"
     (folder / "youtube.txt").write_text(f"{title}\n\n{description}", encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)

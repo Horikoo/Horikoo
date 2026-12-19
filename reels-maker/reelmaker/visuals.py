@@ -1,6 +1,8 @@
-"""Step 3 - one background picture per scene.
+"""Step 3 - one background per scene: a video clip (montage) or a picture.
 
 Priority:
+  0. Your own video clips (--clips folder), used in file-name order
+  0b. Free stock VIDEO clips from Pexels (if PEXELS_API_KEY is set and videos=True)
   1. Your own photos (--images folder), used in file-name order
   2. Free stock photos from Pexels (if PEXELS_API_KEY is set)
   3. Generated cinematic backgrounds (soft gradients + bokeh light), no internet needed
@@ -22,6 +24,11 @@ from .config import HEIGHT, PALETTES, WIDTH
 BG_SCALE = 1.5
 BG_W, BG_H = int(WIDTH * BG_SCALE), int(HEIGHT * BG_SCALE)
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+VIDEO_EXTS = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
+
+
+def is_video(path: Path) -> bool:
+    return Path(path).suffix.lower() in VIDEO_EXTS
 
 
 def _cover(img: Image.Image, w: int, h: int) -> Image.Image:
@@ -99,19 +106,63 @@ def _pexels_search(query: str, key: str) -> list[str]:
     return [p["src"].get("large2x") or p["src"]["original"] for p in data.get("photos", [])]
 
 
+def _pexels_video_search(query: str, key: str) -> list[str]:
+    """Portrait stock video clips for a scene, best-fitting file first (about 1080x1920)."""
+    url = "https://api.pexels.com/videos/search?" + urllib.parse.urlencode(
+        {"query": query, "orientation": "portrait", "size": "medium", "per_page": 12}
+    )
+    req = urllib.request.Request(url, headers={"Authorization": key, "User-Agent": "reels-maker"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = json.load(r)
+    links = []
+    for video in data.get("videos", []):
+        if video.get("duration", 0) < 4:
+            continue
+        files = [f for f in video.get("video_files", [])
+                 if f.get("file_type") == "video/mp4" and f.get("width") and f.get("height")
+                 and f["height"] > f["width"] and 960 <= f["height"] <= 2560]
+        if files:
+            best = min(files, key=lambda f: abs(f["height"] - HEIGHT))
+            links.append(best["link"])
+    return links
+
+
 def _download(url: str, dst: Path) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "reels-maker"})
     with urllib.request.urlopen(req, timeout=60) as r:
         dst.write_bytes(r.read())
 
 
-def make_backgrounds(story: dict, workdir: Path, images_dir: Path | None = None) -> list[Path]:
+def make_backgrounds(story: dict, workdir: Path, images_dir: Path | None = None,
+                     clips_dir: Path | None = None, videos: bool = False) -> list[Path]:
+    """Returns one file per scene: a video clip (.mp4) for a montage, or a graded picture (.jpg)."""
     workdir.mkdir(parents=True, exist_ok=True)
     scenes = story["scenes"]
+    key = os.environ.get("PEXELS_API_KEY", "").strip()
+    clips = []
+    if clips_dir:
+        clips = sorted(p for p in Path(clips_dir).iterdir() if p.suffix.lower() in VIDEO_EXTS)
+    if clips or (videos and key and not images_dir):
+        paths, used_links = [], set()
+        for i, scene in enumerate(scenes):
+            if clips:
+                paths.append(clips[i % len(clips)])
+                print(f"  Scene {i + 1}/{len(scenes)} clip: your clip {clips[i % len(clips)].name}")
+                continue
+            try:
+                link = next(u for u in _pexels_video_search(scene["image_keywords"], key) if u not in used_links)
+                used_links.add(link)
+                out = workdir / f"clip_{i:02d}.mp4"
+                _download(link, out)
+                paths.append(out)
+                print(f"  Scene {i + 1}/{len(scenes)} clip: Pexels video ({scene['image_keywords']})")
+            except Exception as exc:  # no clip found / network: fall back to a picture for this scene
+                print(f"  (No video clip for scene {i + 1}: {exc}; using a picture)")
+                paths.append(make_backgrounds({"scenes": [scene]}, workdir / f"pic_{i:02d}")[0])
+        return paths
     own = []
     if images_dir:
         own = sorted(p for p in Path(images_dir).iterdir() if p.suffix.lower() in IMAGE_EXTS)
-    key = os.environ.get("PEXELS_API_KEY", "").strip()
     used: set[str] = set()
     paths = []
 

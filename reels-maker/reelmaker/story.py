@@ -205,3 +205,72 @@ def generate_short(lang: str, used_ids: list[str], category: str, topic: str = "
     )
     print(f"  Asking Claude ({MODEL}) for a 15-second story: {topic or category}")
     return _ask_claude(SHORT_SYSTEM.format(chars=chars, unit=unit), prompt, SHORT_SCHEMA, 16000)
+
+
+# ------------------------------------------------------------------ 15-second encouraging quote Shorts
+# Who the quote is for: people going through something hard. Rotated so every day speaks to someone new.
+QUOTE_CATEGORIES = [
+    "someone who failed and feels like giving up",
+    "someone exhausted from working hard every day for their family",
+    "someone who lost their job or whose business is struggling",
+    "someone grieving the loss of a loved one",
+    "someone feeling lonely or left out",
+    "someone fighting an illness or injury",
+    "someone starting over late in life",
+    "someone with debt or money worries",
+    "someone whose effort nobody seems to notice",
+    "someone afraid of the future",
+    "someone who keeps comparing themselves to others",
+    "someone getting back up after a big fall",
+]
+
+QUOTE_SYSTEM = """You write 15-second YouTube Shorts that give strength to people who are going through a hard time.
+Each Short is built around ONE real quote by a real, well-known person.
+
+Accuracy rules (very important):
+- Use only quotes whose wording AND attribution are well documented (a book, speech, letter or recorded interview
+  you can name). Never use a quote that is commonly misattributed or whose origin is disputed
+  (e.g. many quotes credited to Einstein, Churchill, Buddha, Marilyn Monroe online are not theirs).
+  If unsure, choose a different quote.
+- Translate the quote faithfully. Do not change its meaning.
+- In "sources", write the original-language quote in quotation marks, the person, and where it comes from
+  (e.g. 'Helen Keller, "Optimism" (1903): "Although the world is full of suffering, it is full also of the overcoming of it."').
+
+Tone (most important): the viewer should feel moved, a lump in the throat, and then lifted up with new strength.
+- Speak to the viewer like someone who truly understands their pain: warm, gentle, never preachy or cheesy.
+- Pick a quote whose story behind it is moving (the person suffered and overcame), so the words carry weight.
+- Scene 3 + ending tie the quote back to the viewer's own day and end on quiet strength and hope,
+  e.g. "오늘을 버틴 당신은, 이미 그 이겨냄의 일부입니다." Make the last line the one people want to save.
+
+Structure (extreme brevity, it must fit 15 seconds):
+- hook: 1 short sentence introducing who said it, with one detail that makes it hit harder
+  (e.g. "보지도 듣지도 못했던 헬렌 켈러가 말했다.").
+- scenes: exactly 3 scenes, each exactly 1 short sentence. Scenes 1-2 carry the quote itself (split in two).
+  Scene 3 turns to the viewer warmly ("오늘을 버틴 당신은,").
+- ending: 1 short sentence that is moving and gives strength. Never preachy, never fake promises.
+- The whole narration (hook + scenes + ending) must be about {chars} {unit} in total. Never longer.
+- title: max 14 characters, e.g. "오늘의 명언" or a short phrase from the quote.
+- youtube_title: max 60 characters, speaks to someone struggling, makes them tap. No #shorts.
+- story_id: "Quote: <person> - <first words of the quote in English>".
+- Pick a DIFFERENT quote from every story_id listed as already used (another quote by the same person is fine).
+- image_keywords: calm, hopeful stock-photo scenes (sunrise, road, rain on window, hands), no faces of real people.
+- caption: 2-3 warm lines for the YouTube description.
+- hook_en, narration_en (per scene), ending_en: natural English, sentence by sentence (same number of sentences,
+  same order). For the quote itself use the person's ORIGINAL English wording when the quote is in English.
+- Avoid politics, religion-specific preaching, and anything about suicide or self-harm.
+- Short sentences, no emojis or hashtags in the narration."""
+
+
+def generate_quote_short(lang: str, used_ids: list[str], category: str, topic: str = "") -> dict:
+    unit = "words" if lang == "en" else "characters (including spaces)"
+    chars = SHORT_CHARS.get(lang, 62)
+    used = "\n".join(f"- {u}" for u in used_ids[-400:]) or "(none yet)"
+    prompt = (
+        f"Write one 15-second encouraging quote Short.\n"
+        f"Who it is for today: {topic or category}\n"
+        f"Language of narration, title, youtube_title, caption: {LANG_NAMES.get(lang, lang)}\n"
+        f"Hashtags: 5-8, without the # sign, mixing {LANG_NAMES.get(lang, lang)} and English.\n\n"
+        f"Quotes already used on this channel (do NOT repeat any of them):\n{used}"
+    )
+    print(f"  Asking Claude ({MODEL}) for an encouraging quote: {topic or category}")
+    return _ask_claude(QUOTE_SYSTEM.format(chars=chars, unit=unit), prompt, SHORT_SCHEMA, 16000)
