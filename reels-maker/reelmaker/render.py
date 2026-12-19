@@ -156,7 +156,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         text = wrap(_clean(line.text), 11 if style == "Hook" and lang != "en" else max_chars)
         if en_lines[i]:
             # second-language line under the main subtitle: smaller, soft yellow
-            text += r"\N{\fs46\c&H00A8E8FF&\bord3}" + wrap(_clean(en_lines[i]), 34)
+            text += r"\N{\fs46\c&H00A8E8FF&\bord3}" + wrap(_clean(en_lines[i]), 38)
         events.append(f"Dialogue: 0,{_ts(start - 0.1)},{_ts(end)},{style},,0,0,0,,{{\\fad(250,200)}}{text}")
     out.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
     return out
