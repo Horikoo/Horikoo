@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       topic:
-        description: "Story topic (e.g. 슬프고 아름다운 실화). Leave empty to use the sample story."
+        description: "Story topic (e.g. 슬프고 아름다운 실화). Type sample (or leave empty) to use the sample story - no API key needed."
         required: false
         default: "슬프고 아름다운 실화"
       minutes:
@@ -53,8 +53,8 @@ jobs:
             echo "OK: ANTHROPIC_API_KEY secret found."
             exit 0
           fi
-          if [ -z "$TOPIC" ]; then
-            echo "No topic given - the sample story will be used (no API key needed)."
+          if [ -z "$TOPIC" ] || [ "$TOPIC" = "sample" ]; then
+            echo "Sample story requested - no API key needed."
             exit 0
           fi
           secret_names=$(echo "$SECRET_NAMES_JSON" | jq -r 'keys | map(select(. != "github_token")) | join(", ")')
@@ -87,8 +87,8 @@ jobs:
           VOICE: ${{ github.event.inputs.voice || 'ko-female' }}
           SPLIT: ${{ github.event.inputs.split || '0' }}
         run: |
-          if [ -z "$TOPIC" ]; then
-            echo "No topic - using the sample story."
+          if [ -z "$TOPIC" ] || [ "$TOPIC" = "sample" ]; then
+            echo "Using the sample story."
             python make_reel.py --story samples/hachiko_ko.json --split "$SPLIT"
           else
             python make_reel.py --topic "$TOPIC" --minutes "$MINUTES" --lang "$LANG_CODE" \
