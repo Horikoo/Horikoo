@@ -151,7 +151,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     en_lines = english_lines(story, lines)
     events = [f"Dialogue: 1,{_ts(0.3)},{_ts(total - 0.3)},Title,,0,0,0,,{{\\fad(800,800)}}{story['title']}"]
     for i, (line, start) in enumerate(zip(lines, starts)):
-        end = starts[i + 1] - 0.05 if i + 1 < len(starts) else start + line.duration + 1.5
+        end = starts[i + 1] - 0.12 if i + 1 < len(starts) else start + line.duration + 1.5
         style = "Hook" if line.scene == -1 else "Sub"
         text = wrap(_clean(line.text), 11 if style == "Hook" and lang != "en" else max_chars)
         if en_lines[i]:
