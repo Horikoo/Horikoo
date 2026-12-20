@@ -109,7 +109,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,{FONT_FAMILY},76,&H00FFFFFF,&H00FFFFFF,&H00101010,&H96000000,-1,0,0,0,100,100,1,0,1,4,3,2,110,110,560,1
+Style: Sub,{FONT_FAMILY},76,&H00FFFFFF,&H00FFFFFF,&H00101010,&H96000000,-1,0,0,0,100,100,1,0,1,4,3,8,110,110,1080,1
 Style: Hook,{FONT_FAMILY},84,&H00E8F4FF,&H00FFFFFF,&H00101010,&H96000000,-1,0,0,0,100,100,2,0,1,5,4,5,90,90,0,1
 Style: Title,{FONT_FAMILY},60,&H00D9ECFF,&H00FFFFFF,&H00202020,&H64000000,-1,0,0,0,100,100,3,0,1,3,2,8,80,80,230,1
 
