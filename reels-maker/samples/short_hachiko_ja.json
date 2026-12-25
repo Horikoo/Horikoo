@@ -1,0 +1,15 @@
+{
+  "story_id": "Hachiko the Akita, Shibuya Station 1925-1935",
+  "title": "待ち続けた犬",
+  "youtube_title": "帰らぬ主人を待ち続けた犬",
+  "hook": "主人を待ち続けた犬がいます。",
+  "scenes": [
+    {"narration": "ハチは毎日、渋谷駅へ通いました。", "image_keywords": "old train station evening", "tone": "night"},
+    {"narration": "ある日、主人が亡くなりました。", "image_keywords": "empty street rain night", "tone": "cold"},
+    {"narration": "それでもハチは駅へ向かいました。", "image_keywords": "lonely dog waiting", "tone": "hope"}
+  ],
+  "ending": "約十年間、ずっと。",
+  "caption": "忠犬ハチ公の実話です。",
+  "hashtags": ["ハチ公", "hachiko"],
+  "sources": ["渋谷駅 忠犬ハチ公像"]
+}

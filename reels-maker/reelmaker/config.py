@@ -20,6 +20,18 @@ FONTS = {
 FONT_FAMILY = "NanumMyeongjo"
 TITLE_FONT_FILE = "NanumMyeongjo-ExtraBold.ttf"
 
+# Subtitle fonts a client can choose: style -> language -> (font family, file, download address)
+_GF = "https://raw.githubusercontent.com/google/fonts/main/ofl"
+_SERIF = (FONT_FAMILY, "NanumMyeongjo-Bold.ttf", FONTS["NanumMyeongjo-Bold.ttf"])
+_SANS = ("NanumGothic", "NanumGothic-Bold.ttf", f"{_GF}/nanumgothic/NanumGothic-Bold.ttf")
+FONT_CHOICES = {
+    "serif": {"ko": _SERIF, "en": _SERIF,
+              "ja": ("Zen Old Mincho", "ZenOldMincho-Bold.ttf", f"{_GF}/zenoldmincho/ZenOldMincho-Bold.ttf")},
+    "sans": {"ko": _SANS, "en": _SANS,
+             "ja": ("Zen Kaku Gothic New", "ZenKakuGothicNew-Bold.ttf",
+                    f"{_GF}/zenkakugothicnew/ZenKakuGothicNew-Bold.ttf")},
+}
+
 # Microsoft Edge neural voices (free). Calm, warm voices work best for stories.
 VOICES = {
     "ko-female": "ko-KR-SunHiNeural",

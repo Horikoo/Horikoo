@@ -61,13 +61,15 @@ def compose(duration: float, out_wav: Path, mood: str = "sad", seed: int = 7) ->
                 continue
             note = (chord + [chord[0] + 12])[idx] + 12
             n_start = int((pos + s * bar / len(steps)) * SR)
+            if n_start >= total:  # past the end of the track
+                break
             p = _piano(_hz(note), 3.0, 0.22 if s == 0 else 0.13 + rng.random() * 0.05)
             n_end = min(total, n_start + len(p))
             mix[n_start:n_end] += p[: n_end - n_start]
         # occasional high melody note
         if rng.random() < 0.6:
             note = rng.choice(chord) + 24
-            m_start = int((pos + bar * 0.5) * SR)
+            m_start = min(total, int((pos + bar * 0.5) * SR))
             p = _piano(_hz(note), 3.5, 0.10)
             m_end = min(total, m_start + len(p))
             mix[m_start:m_end] += p[: m_end - m_start]
