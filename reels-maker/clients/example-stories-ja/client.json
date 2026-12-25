@@ -1,0 +1,23 @@
+{
+  "name": "(예시) 일본어 감동 실화 채널",
+  "enabled": false,
+  "days": ["tue", "thu", "sat"],
+  "language": "ja",
+  "voice": "ja-female",
+  "content_type": "true_story",
+  "topics": ["日本で実際にあった、動物と人の絆の物語", "日本で実際にあった、見知らぬ人の親切"],
+  "facts": [],
+  "instructions": "静かで品のある語り口。",
+  "avoid": [],
+  "call_to_action": "",
+  "font": "serif",
+  "title_color": "#BDE0FE",
+  "hook_color": "#FFFFFF",
+  "subtitle_color": "#FFFFFF",
+  "brand_label": "",
+  "tones": ["cold", "night", "hope"],
+  "music_mood": "sad",
+  "privacy": "private",
+  "hashtags": ["実話", "感動"],
+  "description_footer": ""
+}

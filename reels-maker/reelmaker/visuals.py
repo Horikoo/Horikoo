@@ -105,7 +105,9 @@ def _download(url: str, dst: Path) -> None:
         dst.write_bytes(r.read())
 
 
-def make_backgrounds(story: dict, workdir: Path, images_dir: Path | None = None) -> list[Path]:
+def make_backgrounds(story: dict, workdir: Path, images_dir: Path | None = None,
+                     offset: int = 0) -> list[Path]:
+    """offset = which of your own photos to start from, so every video can use different ones."""
     workdir.mkdir(parents=True, exist_ok=True)
     scenes = story["scenes"]
     own = []
@@ -120,8 +122,9 @@ def make_backgrounds(story: dict, workdir: Path, images_dir: Path | None = None)
         img = None
         source = "generated"
         if own:
-            img = Image.open(own[i % len(own)])
-            source = f"your photo {own[i % len(own)].name}"
+            photo = own[(offset + i) % len(own)]
+            img = Image.open(photo)
+            source = f"your photo {photo.name}"
         elif key:
             try:
                 for url in _pexels_search(scene["image_keywords"], key):

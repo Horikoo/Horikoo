@@ -185,7 +185,71 @@ def _ask_claude(system: str, prompt: str, schema: dict, max_tokens: int) -> dict
     return json.loads(text)
 
 
-def generate_short(lang: str, used_ids: list[str], category: str, topic: str = "") -> dict:
+INFO_SYSTEM = """You write narration scripts for 15-second vertical YouTube Shorts for a business or expert channel.
+The goal: one genuinely useful tip or insight the viewer can use right away.
+
+Accuracy rules:
+- Only state things that are well established, or that are listed under "Facts about the client".
+- Never invent prices, addresses, opening hours, reviews, awards, statistics, guarantees or client results.
+- No medical, legal or financial promises. If you are unsure about a detail, leave it out.
+- "sources": where the information can be checked. Leave the list empty if it is common knowledge.
+
+Extreme brevity:
+- hook: exactly 1 short sentence that grabs attention in the first 2 seconds.
+- scenes: exactly 3 scenes, each exactly 1 short sentence, each with an English stock-photo search phrase
+  that does not show identifiable real people's faces.
+- ending: 1 short sentence (use the client's call to action if there is one).
+- The whole narration (hook + scenes + ending) must be about {chars} {unit} in total. Never longer.
+- title: max 14 characters, curiosity-driven (it is shown on screen the whole time).
+- youtube_title: max 60 characters, makes people tap but is honest. Do not add #shorts (added automatically).
+- story_id: a short English identifier of the exact tip, e.g. "Store coffee beans airtight".
+- Pick a DIFFERENT tip from every story_id listed as already used.
+- No emojis or hashtags inside the narration."""
+
+
+def client_brief(client) -> str:
+    """The client's wishes, added to the request for Claude."""
+    parts = [f"Channel / client: {client.name}"]
+    if client.facts:
+        parts.append("Facts about the client:\n" + "\n".join(f"- {f}" for f in client.facts))
+    if client.instructions:
+        parts.append(f"Tone and style wishes: {client.instructions}")
+    if client.avoid:
+        parts.append("Never mention or do:\n" + "\n".join(f"- {a}" for a in client.avoid))
+    if client.call_to_action:
+        parts.append(f"Call to action for the ending: {client.call_to_action}")
+    parts.append(f"Only use these scene tones: {', '.join(client.tones)}")
+    parts.append("The accuracy and length rules always come first, even if a wish above conflicts with them.")
+    return "\n\n".join(parts)
+
+
+def generate_client_short(client, used_ids: list[str], topic: str) -> dict:
+    lang = client.language
+    if client.content_type == "true_story":
+        return generate_short(lang, used_ids, topic, brief=client_brief(client))
+    unit = "words" if lang == "en" else "characters (including spaces)"
+    used = "\n".join(f"- {u}" for u in used_ids[-400:]) or "(none yet)"
+    prompt = (
+        f"Write one 15-second useful Short.\n"
+        f"Topic for today: {topic}\n"
+        f"Language of narration, title, youtube_title, caption: {LANG_NAMES.get(lang, lang)}\n"
+        f"Hashtags: 5-8, without the # sign, mixing {LANG_NAMES.get(lang, lang)} and English.\n\n"
+        f"{client_brief(client)}\n\n"
+        f"Tips already used on this channel (do NOT repeat any of them):\n{used}"
+    )
+    print(f"  Asking Claude ({MODEL}) for a 15-second tip: {topic}")
+    return _ask_claude(INFO_SYSTEM.format(chars=SHORT_CHARS[lang], unit=unit), prompt, SHORT_SCHEMA, 16000)
+
+
+def limit_tones(story: dict, tones: list[str]) -> dict:
+    """Keep every scene inside the client's colour moods."""
+    for i, scene in enumerate(story["scenes"]):
+        if scene["tone"] not in tones:
+            scene["tone"] = tones[i % len(tones)]
+    return story
+
+
+def generate_short(lang: str, used_ids: list[str], category: str, topic: str = "", brief: str = "") -> dict:
     unit = "words" if lang == "en" else "characters (including spaces)"
     chars = SHORT_CHARS.get(lang, 62)
     used = "\n".join(f"- {u}" for u in used_ids[-400:]) or "(none yet)"
@@ -196,5 +260,7 @@ def generate_short(lang: str, used_ids: list[str], category: str, topic: str = "
         f"Hashtags: 5-8, without the # sign, mixing {LANG_NAMES.get(lang, lang)} and English.\n\n"
         f"Stories already used on this channel (do NOT repeat any of them):\n{used}"
     )
+    if brief:
+        prompt += f"\n\n{brief}"
     print(f"  Asking Claude ({MODEL}) for a 15-second story: {topic or category}")
     return _ask_claude(SHORT_SYSTEM.format(chars=chars, unit=unit), prompt, SHORT_SCHEMA, 16000)
