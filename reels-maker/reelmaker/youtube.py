@@ -12,17 +12,18 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 
 
-def credentials_available() -> bool:
-    return all(os.environ.get(k, "").strip() for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
+def credentials_available(token_env: str = "YT_REFRESH_TOKEN") -> bool:
+    """token_env = which channel's token to use (every client has its own)."""
+    return all(os.environ.get(k, "").strip() for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", token_env))
 
 
-def _client():
+def _client(token_env: str):
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
 
     creds = Credentials(
         token=None,
-        refresh_token=os.environ["YT_REFRESH_TOKEN"].strip(),
+        refresh_token=os.environ[token_env].strip(),
         client_id=os.environ["YT_CLIENT_ID"].strip(),
         client_secret=os.environ["YT_CLIENT_SECRET"].strip(),
         token_uri=TOKEN_URI,
@@ -32,12 +33,12 @@ def _client():
 
 
 def upload(video: Path, title: str, description: str, tags: list[str], lang: str = "ko",
-           privacy: str = "public") -> str:
+           privacy: str = "public", token_env: str = "YT_REFRESH_TOKEN") -> str:
     """Uploads the video and returns its URL."""
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
 
-    youtube = _client()
+    youtube = _client(token_env)
     body = {
         "snippet": {
             "title": title[:100],

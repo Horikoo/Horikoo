@@ -180,6 +180,58 @@ python make_short.py --no-upload
 python make_short.py --story samples/short_hachiko_ko.json --no-upload
 ```
 
+## 👥 고객 맞춤형 쇼츠 (에이전시용)
+
+고객마다 `clients/고객ID/` 폴더를 하나씩 만들면, 주제·언어·목소리·색상·업로드 채널이 전부 따로 움직입니다.
+위의 "내 채널" 자동화(`daily-shorts.yml`)와는 완전히 별개입니다.
+
+> ⚠️ **이 저장소가 공개(Public)이면** 고객 이름, 설정, 제작 기록, Artifacts 영상을 누구나 볼 수 있습니다.
+> 실제 고객을 등록하기 전에 **Settings → General → Danger Zone → Change visibility → Private** 으로 바꾸세요.
+> (비공개 저장소는 GitHub Actions 무료 사용 시간에 월 한도가 있습니다.)
+
+### 새 고객 추가하기
+1. `clients/_template/client.json` 내용을 복사해서 `clients/고객ID/client.json` 으로 새 파일을 만듭니다.
+   - 고객 ID 는 영어 소문자·숫자·하이픈만: `busan-cafe`
+   - 컴퓨터에서는 `python manage_clients.py add busan-cafe "부산 카페"` 한 줄로 됩니다.
+2. 아래 표를 보고 내용을 고칩니다. (`clients/example-cafe` 예시 참고)
+3. **Actions → Client Shorts → Run workflow** → 고객 ID 입력 → 영상만 먼저 만들어 확인합니다.
+4. 고객 채널을 연결합니다: `get_youtube_token.py` 를 실행해 **고객 채널의 구글 계정**으로 허용
+   → 나온 `YT_REFRESH_TOKEN` 값을 GitHub 비밀값 **`YT_REFRESH_TOKEN_고객ID`** 로 저장
+   (대문자, 하이픈은 밑줄로: `busan-cafe` → `YT_REFRESH_TOKEN_BUSAN_CAFE`)
+   - `YT_CLIENT_ID`, `YT_CLIENT_SECRET` 은 내 것을 같이 씁니다.
+   - 이 값이 없으면 영상만 만들고 올리지 않습니다. 다른 채널로 잘못 올라가는 일은 없습니다.
+5. 마음에 들면 `"enabled": true` 로 바꿉니다. 정한 요일 아침 8시 23분쯤(한국 시간) 자동으로 만들어 올립니다.
+
+### client.json 항목
+
+| 항목 | 뜻 | 값 |
+|---|---|---|
+| `name` | 고객 이름 | 자유 |
+| `enabled` | 자동 제작 켜기 | `true` / `false` |
+| `days` | 만드는 요일 | `mon` `tue` `wed` `thu` `fri` `sat` `sun` |
+| `language` | 언어 | `ko` / `ja` / `en` |
+| `voice` | 목소리 | `ko-female`, `ko-male`, `ja-female` … |
+| `content_type` | 영상 종류 | `true_story` (감동 실화) / `info` (유용한 정보·팁) |
+| `topics` | 주제 목록, 순서대로 돌아가며 사용 | 자유 (`info` 는 필수) |
+| `facts` | 고객 업체에 대한 **확인된 사실** | AI 는 여기 없는 가격·주소·후기를 지어내지 않도록 지시받습니다 |
+| `instructions` | 말투, 분위기 | 자유 |
+| `avoid` | 말하면 안 되는 것 | 자유 |
+| `call_to_action` | 마지막 문장에 넣을 안내 | 자유 |
+| `font` | 글씨체 | `serif` (명조) / `sans` (고딕) |
+| `title_color`, `hook_color`, `subtitle_color` | 글자 색 | `#FFD166` 형식 |
+| `brand_label` | 화면 위에 작게 넣을 채널 이름 | 자유, 비우면 표시 안 함 |
+| `tones` | 배경 분위기 | `dawn` `dusk` `night` `rain` `warm` `cold` `memory` `hope` |
+| `music_mood` | 음악 | `sad` / `warm` / `random` |
+| `privacy` | 업로드 상태 | `private` (고객 확인 후 공개, 기본) / `unlisted` / `public` |
+| `hashtags` | 항상 넣을 해시태그 | `#` 없이 |
+| `description_footer` | 설명란 끝에 항상 넣을 문구 | 자유 |
+
+선택: `clients/고객ID/photos/` 에 고객 사진, `clients/고객ID/music.mp3` 에 사용 허가를 받은 음악을 넣으면 그것을 씁니다.
+
+`python manage_clients.py check` 는 잘못 쓴 항목을 한국어로 알려 줍니다.
+
+**참고:** 업로드 1회에 약 1,600 포인트를 쓰므로, 기본 한도(하루 10,000)로는 내 채널 2개를 포함해 하루 약 6개까지입니다.
+
 ## 🛠 구조 (개발자용)
 
 ```
@@ -187,6 +239,9 @@ reels-maker/
 ├── make_reel.py          # 실행 파일 (전체 흐름)
 ├── make_short.py         # 15초 쇼츠 1개 제작 + 유튜브 업로드
 ├── get_youtube_token.py  # 유튜브 채널 연결 (처음 한 번)
+├── manage_clients.py     # 고객 목록 / 검사 / 추가
+├── clients/              # 고객별 설정과 제작 기록
+├── tests/                # python -m unittest discover -s tests
 ├── shorts_history.json   # 이미 올린 이야기 목록 (중복 방지)
 ├── reelmaker/
 │   ├── story.py          # 1. Claude 대본 생성

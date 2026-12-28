@@ -1,0 +1,27 @@
+{
+  "name": "(예시) 동네 카페",
+  "enabled": false,
+  "days": ["mon", "wed", "fri"],
+  "language": "ko",
+  "voice": "ko-male",
+  "content_type": "info",
+  "topics": [
+    "집에서 커피를 더 맛있게 내리는 방법",
+    "원두를 신선하게 보관하는 방법",
+    "커피 초보자가 자주 하는 실수"
+  ],
+  "facts": ["직접 로스팅한 원두를 판매하는 동네 카페"],
+  "instructions": "친한 바리스타가 옆에서 알려주는 말투. 어려운 전문 용어는 쓰지 않기.",
+  "avoid": ["건강 효능 주장", "다른 카페나 브랜드 비교"],
+  "call_to_action": "저장해 두고 내일 아침에 해보세요",
+  "font": "sans",
+  "title_color": "#FFD166",
+  "hook_color": "#FFD166",
+  "subtitle_color": "#FFFFFF",
+  "brand_label": "동네 카페",
+  "tones": ["warm", "memory"],
+  "music_mood": "warm",
+  "privacy": "private",
+  "hashtags": ["커피", "홈카페"],
+  "description_footer": "매일 오전 8시에 문을 엽니다."
+}

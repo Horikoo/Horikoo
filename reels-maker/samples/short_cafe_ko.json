@@ -1,0 +1,15 @@
+{
+  "story_id": "Store coffee beans airtight, away from light",
+  "title": "원두 보관법",
+  "youtube_title": "원두, 이렇게 두면 향이 빨리 날아갑니다",
+  "hook": "원두, 투명한 병에 두셨나요?",
+  "scenes": [
+    {"narration": "빛과 공기는 향을 빼앗습니다.", "image_keywords": "coffee beans glass jar", "tone": "warm"},
+    {"narration": "밀폐 용기에 담아 주세요.", "image_keywords": "coffee canister kitchen", "tone": "memory"},
+    {"narration": "그늘지고 서늘한 곳이면 충분합니다.", "image_keywords": "kitchen shelf shade", "tone": "warm"}
+  ],
+  "ending": "저장해 두고 내일 아침에 해보세요.",
+  "caption": "원두 향을 오래 지키는 간단한 방법입니다.",
+  "hashtags": ["원두보관", "coffee"],
+  "sources": []
+}

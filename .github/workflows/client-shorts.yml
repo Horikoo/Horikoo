@@ -1,0 +1,119 @@
+name: Client Shorts (고객 채널)
+
+# Makes one Short per client channel. Settings: reels-maker/clients/<id>/client.json
+#   Every day 08:23 KST (23:23 UTC): clients with "enabled": true whose "days" include today.
+#   By hand: Actions > "Client Shorts" > "Run workflow" > type the client id (makes the video only, unless upload = yes).
+on:
+  schedule:
+    - cron: "23 23 * * *"
+  workflow_dispatch:
+    inputs:
+      client:
+        description: "고객 ID (폴더 이름, 예: busan-cafe)"
+        required: true
+      topic:
+        description: "주제 (비워 두면 client.json 의 주제를 순서대로 사용)"
+        required: false
+        default: ""
+      upload:
+        description: "유튜브에 올릴까요?"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
+
+permissions:
+  contents: write   # to save each client's history.json
+
+concurrency:
+  group: client-shorts
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      clients: ${{ steps.pick.outputs.clients }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        name: Choose today's clients
+        working-directory: reels-maker
+        env:
+          CLIENT: ${{ inputs.client }}
+        run: |
+          list=$(python3 manage_clients.py matrix --client "$CLIENT")
+          echo "$list"
+          echo "clients=$list" >> "$GITHUB_OUTPUT"
+
+  short:
+    needs: plan
+    if: needs.plan.outputs.clients != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false   # a problem with one client must not stop the others
+      max-parallel: 2
+      matrix:
+        client: ${{ fromJSON(needs.plan.outputs.clients) }}
+    name: ${{ matrix.client.id }}
+    defaults:
+      run:
+        working-directory: reels-maker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: reels-maker/requirements.txt
+
+      - name: Install ffmpeg + Python packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -r requirements.txt
+
+      - name: Make (and upload) the Short
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          # Only this client's own channel token. Never falls back to another channel.
+          CHANNEL_TOKEN: ${{ secrets[format('YT_REFRESH_TOKEN_{0}', matrix.client.key)] }}
+          CLIENT_ID: ${{ matrix.client.id }}
+          CLIENT_KEY: ${{ matrix.client.key }}
+          TOPIC: ${{ inputs.topic }}
+          UPLOAD: ${{ github.event_name == 'schedule' && 'yes' || inputs.upload }}
+        run: |
+          export "YT_REFRESH_TOKEN_${CLIENT_KEY}=${CHANNEL_TOKEN}"
+          if [ -z "$CHANNEL_TOKEN" ]; then
+            echo "::warning title=${CLIENT_ID} 채널 연결 안 됨::YT_REFRESH_TOKEN_${CLIENT_KEY} 이 없어서 영상만 만듭니다."
+          fi
+          args=(--client "$CLIENT_ID" --topic "$TOPIC")
+          [ "$UPLOAD" = "yes" ] || args+=(--no-upload)
+          python make_short.py "${args[@]}"
+
+      - name: Save this client's history
+        env:
+          CLIENT_ID: ${{ matrix.client.id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "clients/$CLIENT_ID/history.json"
+          git diff --cached --quiet && exit 0
+          git commit -m "Client history: $CLIENT_ID $(date -u +%F) run ${{ github.run_number }}"
+          for i in 1 2 3 4; do
+            git pull --rebase -q && git push && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+
+      - name: Keep the video as a download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.client.id }}-${{ github.run_number }}
+          path: reels-maker/output/
+          retention-days: 7
+          if-no-files-found: ignore

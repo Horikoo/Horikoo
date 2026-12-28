@@ -1,0 +1,23 @@
+{
+  "name": "고객 이름",
+  "enabled": false,
+  "days": ["mon", "wed", "fri"],
+  "language": "ko",
+  "voice": "ko-female",
+  "content_type": "true_story",
+  "topics": [],
+  "facts": [],
+  "instructions": "",
+  "avoid": [],
+  "call_to_action": "",
+  "font": "serif",
+  "title_color": "#FFECD9",
+  "hook_color": "#FFF4E8",
+  "subtitle_color": "#FFFFFF",
+  "brand_label": "",
+  "tones": ["dawn", "dusk", "night", "rain", "warm", "cold", "memory", "hope"],
+  "music_mood": "random",
+  "privacy": "private",
+  "hashtags": [],
+  "description_footer": ""
+}

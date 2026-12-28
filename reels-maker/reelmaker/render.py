@@ -5,12 +5,13 @@ import subprocess
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import wave
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from .config import FONT_DIR, FONT_FAMILY, FONTS, FPS, HEIGHT, TITLE_FONT_FILE, WIDTH
+from .config import FONT_CHOICES, FONT_DIR, FONT_FAMILY, FONTS, FPS, HEIGHT, TITLE_FONT_FILE, WIDTH
 from .voice import Line
 
 LEAD_IN = 0.6        # silence before the first word
@@ -25,9 +26,35 @@ def use_short_pace() -> None:
     LEAD_IN, GAP, SCENE_GAP, TAIL = 0.2, 0.18, 0.3, 1.2
 
 
-def ensure_fonts() -> Path:
+@dataclass
+class Style:
+    """Look of the on-screen text. The defaults are the original channel's look."""
+    font_family: str = FONT_FAMILY
+    title_color: str = "#FFECD9"
+    hook_color: str = "#FFF4E8"
+    subtitle_color: str = "#FFFFFF"
+    brand_label: str = ""  # small channel/brand name above the title
+
+
+def client_style(client) -> Style:
+    """Downloads the client's font if needed and returns its look."""
+    family, name, url = FONT_CHOICES[client.font][client.language]
+    ensure_fonts({name: url})
+    return Style(family, client.title_color, client.hook_color, client.subtitle_color, client.brand_label)
+
+
+def _ass_color(color: str) -> str:
+    """#RRGGBB -> &H00BBGGRR (subtitle files store colours backwards)."""
+    return f"&H00{color[5:7]}{color[3:5]}{color[1:3]}".upper()
+
+
+def _ass_text(text: str) -> str:
+    return text.replace("{", "(").replace("}", ")").replace("\n", " ")
+
+
+def ensure_fonts(fonts: dict[str, str] = FONTS) -> Path:
     FONT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, url in FONTS.items():
+    for name, url in fonts.items():
         path = FONT_DIR / name
         if not path.exists() or path.stat().st_size < 10000:
             print(f"  Downloading font {name} ...")
@@ -80,7 +107,13 @@ def wrap(text: str, max_chars: int) -> str:
         return text
     words, lines, cur = text.split(" "), [], ""
     if len(words) == 1:  # no spaces (Japanese): hard wrap
-        return r"\N".join(text[i:i + max_chars] for i in range(0, len(text), max_chars))
+        size = -(-len(text) // -(-len(text) // max_chars))  # lines of equal length
+        rows = [text[i:i + size] for i in range(0, len(text), size)]
+        for i in range(1, len(rows)):  # a line must not start with punctuation
+            while rows[i] and rows[i][0] in "。、！？!?」』）…ー":
+                rows[i - 1] += rows[i][0]
+                rows[i] = rows[i][1:]
+        return r"\N".join(r for r in rows if r)
     n_lines = -(-len(text) // max_chars)
     target = len(text) / n_lines
     for word in words:
@@ -98,7 +131,9 @@ def _ts(sec: float) -> str:
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
 
-def write_ass(story: dict, lines: list[Line], starts: list[float], total: float, out: Path, lang: str) -> Path:
+def write_ass(story: dict, lines: list[Line], starts: list[float], total: float, out: Path, lang: str,
+              style: Style = Style()) -> Path:
+    font = style.font_family
     max_chars = 30 if lang == "en" else 15
     header = f"""[Script Info]
 ScriptType: v4.00+
@@ -109,19 +144,22 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,{FONT_FAMILY},76,&H00FFFFFF,&H00FFFFFF,&H00101010,&H96000000,-1,0,0,0,100,100,1,0,1,4,3,2,110,110,560,1
-Style: Hook,{FONT_FAMILY},84,&H00E8F4FF,&H00FFFFFF,&H00101010,&H96000000,-1,0,0,0,100,100,2,0,1,5,4,5,90,90,0,1
-Style: Title,{FONT_FAMILY},60,&H00D9ECFF,&H00FFFFFF,&H00202020,&H64000000,-1,0,0,0,100,100,3,0,1,3,2,8,80,80,230,1
+Style: Sub,{font},76,{_ass_color(style.subtitle_color)},&H00FFFFFF,&H00101010,&H96000000,-1,0,0,0,100,100,1,0,1,4,3,2,110,110,560,1
+Style: Hook,{font},84,{_ass_color(style.hook_color)},&H00FFFFFF,&H00101010,&H96000000,-1,0,0,0,100,100,2,0,1,5,4,5,90,90,0,1
+Style: Title,{font},60,{_ass_color(style.title_color)},&H00FFFFFF,&H00202020,&H64000000,-1,0,0,0,100,100,3,0,1,3,2,8,80,80,230,1
+Style: Brand,{font},38,{_ass_color(style.title_color)},&H00FFFFFF,&H00202020,&H64000000,-1,0,0,0,100,100,2,0,1,2,1,8,80,80,165,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     events = [f"Dialogue: 1,{_ts(0.3)},{_ts(total - 0.3)},Title,,0,0,0,,{{\\fad(800,800)}}{story['title']}"]
+    if style.brand_label:
+        events.append(f"Dialogue: 1,{_ts(0.3)},{_ts(total - 0.3)},Brand,,0,0,0,,{{\\fad(800,800)}}{_ass_text(style.brand_label)}")
     for i, (line, start) in enumerate(zip(lines, starts)):
         end = starts[i + 1] - 0.05 if i + 1 < len(starts) else start + line.duration + 1.5
-        style = "Hook" if line.scene == -1 else "Sub"
-        text = wrap(line.text.replace("{", "(").replace("}", ")"), 11 if style == "Hook" and lang != "en" else max_chars)
-        events.append(f"Dialogue: 0,{_ts(start - 0.1)},{_ts(end)},{style},,0,0,0,,{{\\fad(250,200)}}{text}")
+        line_style = "Hook" if line.scene == -1 else "Sub"
+        text = wrap(line.text.replace("{", "(").replace("}", ")"), 11 if line_style == "Hook" and lang != "en" else max_chars)
+        events.append(f"Dialogue: 0,{_ts(start - 0.1)},{_ts(end)},{line_style},,0,0,0,,{{\\fad(250,200)}}{text}")
     out.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
     return out
 
