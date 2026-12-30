@@ -149,5 +149,17 @@
       "BBC News coverage of Greyfriars Bobby",
       "Greyfriars Kirkyard Trust, Edinburgh"
     ]
+  },
+  {
+    "date": "2026-12-30 09:55 UTC",
+    "story_id": "Walter Carr, walked 20 miles to first job, Alabama 2018",
+    "title": "첫 출근을 위해 밤새 걸은 청년에게 생긴 기적",
+    "url": "",
+    "sources": [
+      "CNN, 'Alabama man walks 20 miles to new job, CEO gives him his car' (July 2018)",
+      "The Washington Post, July 2018",
+      "NPR, July 2018",
+      "AL.com, July 2018"
+    ]
   }
 ]
