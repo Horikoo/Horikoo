@@ -314,8 +314,8 @@ Perfect for bedtime, family trips to Guam, and every little ocean lover!
 ---
 
 ## 8. 삽화 진행 기록
-- 완료: 1p (v2), 2p (v1), 3p (v1), 4p (v1), 5p (v1, 부모님은 미나네만 등장), 6p (v1), 7p (v2, Canva 12/4 생성 — 원본 media MAHcydDGK0g; v1 ImagineArt 반실사 후보는 사용 안 함), 8p (v1, Canva 12/5 — 원본 media MAHc0GHDx88; 배 옆에 "Blue Cruise" 글자 있음), 9p (v1, Canva 12/6 — 원본 media MAHc6HzsVuY), 10p (v1, Canva 12/7 — 원본 media MAHdAJc_NXY), 11p (v1, Canva 12/8 — 원본 media MAHdGE5lNbE), 12p (v1, Canva 12/9 — 원본 media MAHdMJad1nA), 13p (v1, Canva 1/1 — 원본 media MAHfWJZrXZ4; 릴리 머리색이 어둡게 나옴), 14p (v1, Canva 1/1 — 원본 media MAHfWIr9Ra4) → `art/pages/`
-- 다음: 15p (12/10~12/31 Canva 오류로 중단, 1/1 재개)
+- 완료: 1p (v2), 2p (v1), 3p (v1), 4p (v1), 5p (v1, 부모님은 미나네만 등장), 6p (v1), 7p (v2, Canva 12/4 생성 — 원본 media MAHcydDGK0g; v1 ImagineArt 반실사 후보는 사용 안 함), 8p (v1, Canva 12/5 — 원본 media MAHc0GHDx88; 배 옆에 "Blue Cruise" 글자 있음), 9p (v1, Canva 12/6 — 원본 media MAHc6HzsVuY), 10p (v1, Canva 12/7 — 원본 media MAHdAJc_NXY), 11p (v1, Canva 12/8 — 원본 media MAHdGE5lNbE), 12p (v1, Canva 12/9 — 원본 media MAHdMJad1nA), 13p (v1, Canva 1/1 — 원본 media MAHfWJZrXZ4; 릴리 머리색이 어둡게 나옴), 14p (v1, Canva 1/1 — 원본 media MAHfWIr9Ra4), 15p (v1, Canva 1/2 — 원본 media MAHfcKrFpp0), 16p (v1, Canva 1/2 — 원본 media MAHfcPZQcaA) → `art/pages/`
+- 다음: 17p (12/10~12/31 Canva 오류로 중단, 1/1 재개)
 - 매일 자동 진행: 괌 시간 오전 10:17 예약 작업 (Canva 1~2장씩)
 - Gemini 앱 수동 생성용 프롬프트: `gemini-app-prompts.md` (7~10p)
 - 나노 바나나(Gemini API): 무료 등급은 이미지 모델 한도 0 → 결제 연결 필요
